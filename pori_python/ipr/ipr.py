@@ -170,7 +170,7 @@ def convert_statements_to_alterations(
         reference = ';'.join(
             evidence['sourceId']
             if evidence.get('@class') == 'ClinicalTrial'
-            and (evidence.get('source') or {}).get('name') == 'clinicalTrials.gov'
+            and (evidence.get('source') or {}).get('name') == 'clinicaltrials.gov'
             else evidence['displayName']
             for evidence in statement['evidence']
         )

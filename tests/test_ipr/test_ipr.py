@@ -203,7 +203,7 @@ def base_graphkb_statement(disease_id: str = 'disease', relevance_rid: str = 'ot
                     '@class': 'ClinicalTrial',
                     'displayName': 'pmid12345',
                     'sourceId': 'nct12345',
-                    'source': {'name': 'clinicalTrials.gov'},
+                    'source': {'name': 'clinicaltrials.gov'},
                 },
             ],
             'subject': {
