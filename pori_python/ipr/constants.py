@@ -8,8 +8,9 @@ FAILED_REVIEW_STATUS = 'failed'
 COSMIC_SIGNATURE_VARIANT_TYPE = 'high signature'
 HLA_SIGNATURE_VARIANT_TYPE = 'signature present'
 TMB_SIGNATURE = 'mutation burden'
-TMB_SIGNATURE_HIGH_THRESHOLD = (
-    10.0  # genomic mutations per mb - https://www.bcgsc.ca/jira/browse/GERO-296
+TMB_SIGNATURE_HIGH_THRESHOLD = (  # given in genomic mutations per mb
+    # 10.0  # former value. GERO-296
+    15.0  # SDEV-5856
 )
 TMB_SIGNATURE_VARIANT_TYPE = 'high signature'
 # Mapping micro-satellite from pipeline terms to GraphKB terms
