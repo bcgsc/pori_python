@@ -32,6 +32,7 @@ from .inputs import (
     normalize_seqqc,
     preprocess_copy_variants,
     preprocess_cosmic,
+    preprocess_dmmr,
     preprocess_expression_variants,
     preprocess_hla,
     preprocess_hrd,
@@ -359,6 +360,7 @@ def ipr_report(
     tmb_high: float = TMB_SIGNATURE_HIGH_THRESHOLD,
     transcript_flags: str = '',
     state: str | None = None,
+    dmmr_thresholds: dict[str, float] | None = None,
 ) -> dict:
     """Run the matching and create the report JSON for upload to IPR.
 
@@ -390,6 +392,7 @@ def ipr_report(
         tmb_high: mutation burden threshold/cutoff to qualify as 'high'
         transcript_flags: path to a tsv file with two columns (no header) of transcript identifiers and flags to be added to any observed variants with matching transcript in the report upload. If header is included, it will be skipped. Matching uses direct string comparison, so transcript identifiers must match exactly, including version numbers (e.g., if input variants use ENST00000390477.1, this file must also use ENST00000390477.1, not ENST00000390477).
         state: optional report state override ('ready' or 'nonproduction'). When supplied, overrides the state in content, including when uploading precreated report JSON. When omitted, preserves any state in content; if neither supplies a state, the server default ('ready') applies.
+        dmmr_thresholds: optional threshold values from selected cosmic signatures for dmmr signature
     Returns:
         ipr_conn.upload_report return dictionary
     """
@@ -452,7 +455,8 @@ def ipr_report(
         )
     signature_variants: list[IprSignatureVariant] = preprocess_signature_variants(
         [
-            *preprocess_cosmic(content.get('cosmicSignatures', [])),  # includes dMMR
+            *preprocess_cosmic(content.get('cosmicSignatures', [])),
+            *preprocess_dmmr(content.get('mutationSignature', []), tmb_value, tmb_high, dmmr_thresholds),
             *preprocess_hla(content.get('hlaTypes', [])),
             *preprocess_tmb(tmb_value, tmb_high),
             *preprocess_msi(content.get('msi', None)),
