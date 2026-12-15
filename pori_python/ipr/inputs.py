@@ -467,7 +467,10 @@ def preprocess_cosmic(rows: Iterable[Dict]) -> Iterable[Dict]:
 
 
 def preprocess_dmmr(
-    mutationSignature: Iterable[Dict], tmb_value: float, tmb_high: float, dmmr_thresholds: dict[str, float],
+    mutationSignature: Iterable[Dict],
+    tmb_value: float,
+    tmb_high: float,
+    dmmr_thresholds: dict[str, float],
 ) -> Iterable[Dict]:
     """
     Process cosmic and tmb inputs into preformatted mismatch repair deficiency signature input
@@ -477,7 +480,7 @@ def preprocess_dmmr(
         dmmr_thresholds = DMMR_SIGNATURE_HIGH_THRESHOLDS
 
     # cosmic values
-    cosmic = {el["signature"]: el["nnls"] for el in mutationSignature}
+    cosmic = {el['signature']: el['nnls'] for el in mutationSignature}
     ID2 = cosmic.get('ID2', -1)
     SBS44 = cosmic.get('SBS44', -1)
     DBS7 = cosmic.get('DBS7', -1)
@@ -486,11 +489,13 @@ def preprocess_dmmr(
     if tmb_value >= tmb_high:
         if ID2 >= dmmr_thresholds.get('ID2', 0):
             if SBS44 >= dmmr_thresholds.get('SBS44', 0) or DBS7 >= dmmr_thresholds.get('DBS7', 0):
-                return [{
-                    'displayName': f'{DMMR_SIGNATURE_NAME} {DMMR_SIGNATURE_VARIANT_TYPE}',
-                    'signatureName': DMMR_SIGNATURE_NAME,
-                    'variantTypeName': DMMR_SIGNATURE_VARIANT_TYPE,
-                }]
+                return [
+                    {
+                        'displayName': f'{DMMR_SIGNATURE_NAME} {DMMR_SIGNATURE_VARIANT_TYPE}',
+                        'signatureName': DMMR_SIGNATURE_NAME,
+                        'variantTypeName': DMMR_SIGNATURE_VARIANT_TYPE,
+                    }
+                ]
 
     return []
 
@@ -553,7 +558,7 @@ def preprocess_tmb_value(tmburMutationBurden: Dict = {}, genomeTmb: float | str 
         except TypeError as err:
             logger.error(f'genomeTmb parsing failure {genomeTmb}: {err}')
 
-    return tmb_val  
+    return tmb_val
 
 
 def preprocess_tmb(tmb_value: float, tmb_high: float) -> Iterable[Dict]:

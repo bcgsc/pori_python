@@ -450,13 +450,18 @@ def ipr_report(
 
     # INPUT VARIANTS VALIDATION & PREPROCESSING (OBSERVED BIOMARKERS)
     tmb_value = preprocess_tmb_value(
-            content.get('tmburMutationBurden', {}),  # old tmb pipeline
-            content.get('genomeTmb', ''),  # newer tmb pipeline
-        )
+        content.get('tmburMutationBurden', {}),  # old tmb pipeline
+        content.get('genomeTmb', ''),  # newer tmb pipeline
+    )
     signature_variants: list[IprSignatureVariant] = preprocess_signature_variants(
         [
             *preprocess_cosmic(content.get('cosmicSignatures', [])),
-            *preprocess_dmmr(content.get('mutationSignature', []), tmb_value, tmb_high, dmmr_thresholds),
+            *preprocess_dmmr(
+                content.get('mutationSignature', []),
+                tmb_value,
+                tmb_high,
+                dmmr_thresholds,
+            ),
             *preprocess_hla(content.get('hlaTypes', [])),
             *preprocess_tmb(tmb_value, tmb_high),
             *preprocess_msi(content.get('msi', None)),
