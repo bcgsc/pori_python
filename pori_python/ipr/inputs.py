@@ -486,12 +486,9 @@ def preprocess_hla(rows: Iterable[Dict]) -> Iterable[Dict]:
     ]
 
 
-def preprocess_tmb(
-    tmb_high: float, tmburMutationBurden: Dict = {}, genomeTmb: float | str = ''
-) -> Iterable[Dict]:
+def preprocess_tmb_value(tmburMutationBurden: Dict = {}, genomeTmb: float | str = '') -> float:
     """
-    Process tumour mutation burden (tmb) input(s) into preformatted signature input.
-    Get compared to threshold; signature CategoryVariant created only if threshold met.
+    Extract tumour mutation burden (tmb) value
     """
     tmbur_tmb_val = nan
     tmb_val = 0.0
@@ -525,9 +522,14 @@ def preprocess_tmb(
         except TypeError as err:
             logger.error(f'genomeTmb parsing failure {genomeTmb}: {err}')
 
-    # comparaing tmb_val to threshold
-    # Signature CategoryVariant created only if threshold met
-    if tmb_val >= tmb_high:
+    return tmb_val  
+
+
+def preprocess_tmb(tmb_value: float, tmb_high: float) -> Iterable[Dict]:
+    """
+    Process tmb value into signature, if threshold met.
+    """
+    if tmb_value >= tmb_high:
         return [
             {
                 'displayName': f'{TMB_SIGNATURE} {TMB_SIGNATURE_VARIANT_TYPE}',

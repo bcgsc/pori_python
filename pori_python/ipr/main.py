@@ -40,6 +40,7 @@ from .inputs import (
     preprocess_small_mutations,
     preprocess_structural_variants,
     preprocess_tmb,
+    preprocess_tmb_value,
     validate_report_content,
 )
 from .ipr import (
@@ -445,15 +446,15 @@ def ipr_report(
         transcript_flags_df = load_transcript_flags(transcript_flags)
 
     # INPUT VARIANTS VALIDATION & PREPROCESSING (OBSERVED BIOMARKERS)
+    tmb_value = preprocess_tmb_value(
+            content.get('tmburMutationBurden', {}),  # old tmb pipeline
+            content.get('genomeTmb', ''),  # newer tmb pipeline
+        )
     signature_variants: list[IprSignatureVariant] = preprocess_signature_variants(
         [
             *preprocess_cosmic(content.get('cosmicSignatures', [])),  # includes dMMR
             *preprocess_hla(content.get('hlaTypes', [])),
-            *preprocess_tmb(
-                tmb_high,
-                content.get('tmburMutationBurden', {}),  # old tmb pipeline
-                content.get('genomeTmb', ''),  # newer tmb pipeline
-            ),
+            *preprocess_tmb(tmb_value, tmb_high),
             *preprocess_msi(content.get('msi', None)),
             *preprocess_hrd(content.get('hrd', None)),
         ]
