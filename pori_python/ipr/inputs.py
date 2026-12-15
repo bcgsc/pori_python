@@ -24,6 +24,7 @@ from pori_python.types import (
 
 from .constants import (
     COSMIC_SIGNATURE_VARIANT_TYPE,
+    DMMR_SIGNATURE_NAME,
     HLA_SIGNATURE_VARIANT_TYPE,
     MSI_MAPPING,
     HRD_MAPPING,
@@ -447,16 +448,19 @@ def preprocess_signature_variants(rows: Iterable[Dict]) -> List[IprSignatureVari
 
 def preprocess_cosmic(rows: Iterable[Dict]) -> Iterable[Dict]:
     """
-    Process cosmic inputs into preformatted signature inputs
-    Note: Cosmic and dMMR already evaluated against thresholds in gsc_report
+    Process Cosmic inputs into preformatted signature inputs
+    Note: Cosmic signatures are already evaluated against thresholds.
+          Filtering out already-evaluated dMMR, if any
     """
+    filtered = [row for row in rows if row.signature != DMMR_SIGNATURE_NAME]
+
     return [
         {
             'displayName': f'{signature} {COSMIC_SIGNATURE_VARIANT_TYPE}',
             'signatureName': signature,
             'variantTypeName': COSMIC_SIGNATURE_VARIANT_TYPE,
         }
-        for signature in rows
+        for signature in filtered
     ]
 
 
