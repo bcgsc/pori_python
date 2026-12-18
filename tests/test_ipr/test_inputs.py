@@ -7,8 +7,11 @@ from unittest import mock
 
 from pori_python.graphkb.match import INPUT_COPY_CATEGORIES
 from pori_python.ipr.constants import (
-    MSI_MAPPING,
+    DMMR_SIGNATURE_NAME,
+    DMMR_SIGNATURE_VARIANT_TYPE,
+    DMMR_SIGNATURE_HIGH_THRESHOLDS,
     HRD_MAPPING,
+    MSI_MAPPING,
     TMB_SIGNATURE,
     TMB_SIGNATURE_HIGH_THRESHOLD,
 )
@@ -20,6 +23,7 @@ from pori_python.ipr.inputs import (
     normalize_seqqc,
     preprocess_copy_variants,
     preprocess_cosmic,
+    preprocess_dmmr,
     preprocess_expression_variants,
     preprocess_hla,
     preprocess_msi,
@@ -28,6 +32,7 @@ from pori_python.ipr.inputs import (
     preprocess_small_mutations,
     preprocess_structural_variants,
     preprocess_tmb,
+    preprocess_tmb_value,
     validate_report_content,
 )
 from pori_python.ipr.util import logger
@@ -36,6 +41,7 @@ from pori_python.types import IprFusionVariant, IprGeneVariant
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'test_data')
 NON_EMPTY_STRING_NULLS = ['', None, np.nan, pd.NA]
 EXPECTED_COSMIC = {'DBS9', 'DBS11', 'ID2', 'ID7', 'ID10', 'SBS2', 'SBS5', 'DMMR'}
+EXPECTED_DMMR = {f'{DMMR_SIGNATURE_NAME} {DMMR_SIGNATURE_VARIANT_TYPE}'}
 EXPECTED_HLA = {
     'HLA-A*02:01',
     'HLA-A*02',
@@ -220,15 +226,29 @@ class TestPreProcessSignatureVariants:
             )
         ]
     )
+    dmmr = preprocess_dmmr(
+        cosmicSignatures=[],
+        mutationSignature=[
+            {'signature': 'SBS44', 'nnls': 0.0},
+            {'signature': 'ID2', 'nnls': 0.175},
+            {'signature': 'DBS7', 'nnls': 0.0},
+        ],
+        tmb_value=TMB_SIGNATURE_HIGH_THRESHOLD + 1,
+        tmb_high=TMB_SIGNATURE_HIGH_THRESHOLD,
+        dmmr_thresholds=DMMR_SIGNATURE_HIGH_THRESHOLDS,
+    )
     hla = preprocess_hla(
         pd.read_csv(os.path.join(DATA_DIR, 'hla_variants.tab'), sep='\t').to_dict('records')
     )
+    tmb_value = preprocess_tmb_value(
+        tmburMutationBurden=pd.read_csv(os.path.join(DATA_DIR, 'tmburMutationBurden.tab'), sep='\t')
+        .iloc[0]
+        .to_dict(),
+        genomeTmb=TMB_SIGNATURE_HIGH_THRESHOLD + 1,
+    )
     tmb = preprocess_tmb(
+        tmb_value=tmb_value,
         tmb_high=TMB_SIGNATURE_HIGH_THRESHOLD,
-        tmburMutationBurden=pd.read_csv(
-            os.path.join(DATA_DIR, 'tmburMutationBurden.tab'), sep='\t'
-        ).to_dict('records'),
-        genomeTmb='11.430000000000001',
     )
     msi = preprocess_msi(
         [
@@ -377,6 +397,23 @@ class TestPreProcessSignatureVariants:
                 *self.hla,
                 *self.tmb,
                 *self.msi,
+            ]
+        )
+        assert records
+        assert len(records) == (
+            len(EXPECTED_COSMIC) + len(EXPECTED_HLA) + len(EXPECTED_TMB) + len(EXPECTED_MSI)
+        )
+        assert 'key' in records[0]
+
+    def test_preprocess_signature_variants_dmmr_not_provided(self) -> None:
+        cosmic = [el for el in self.cosmic if el != 'DMMR']
+        records = preprocess_signature_variants(
+            [
+                *self.cosmic,
+                *self.hla,
+                *self.tmb,
+                *self.msi,
+                *self.dmmr,  # dmmr eval.
             ]
         )
         assert records

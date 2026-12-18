@@ -24,6 +24,9 @@ from pori_python.types import (
 
 from .constants import (
     COSMIC_SIGNATURE_VARIANT_TYPE,
+    DMMR_SIGNATURE_NAME,
+    DMMR_SIGNATURE_VARIANT_TYPE,
+    DMMR_SIGNATURE_HIGH_THRESHOLDS,
     HLA_SIGNATURE_VARIANT_TYPE,
     MSI_MAPPING,
     HRD_MAPPING,
@@ -447,8 +450,8 @@ def preprocess_signature_variants(rows: Iterable[Dict]) -> List[IprSignatureVari
 
 def preprocess_cosmic(rows: Iterable[Dict]) -> Iterable[Dict]:
     """
-    Process cosmic inputs into preformatted signature inputs
-    Note: Cosmic and dMMR already evaluated against thresholds in gsc_report
+    Process Cosmic inputs into preformatted signature inputs
+    Note: Cosmic (and potentially dMMR) already evaluated against thresholds in gsc_report
     """
     return [
         {
@@ -458,6 +461,48 @@ def preprocess_cosmic(rows: Iterable[Dict]) -> Iterable[Dict]:
         }
         for signature in rows
     ]
+
+
+def preprocess_dmmr(
+    cosmicSignatures: Iterable[str],
+    mutationSignature: Iterable[Dict],
+    tmb_value: float,
+    tmb_high: float,
+    dmmr_thresholds: dict[str, float],
+) -> Iterable[Dict]:
+    """
+    Process cosmic and tmb inputs into preformatted mismatch repair deficiency signature input
+    Note: dMMR can also be provided among the cosmic signatures
+    """
+    # Not evaluating for dMMR if already provided upstream
+    if 'DMMR' in cosmicSignatures:
+        return []
+
+    # cosmic thresholds, with default overrides
+    dmmr_thresholds = {
+        **DMMR_SIGNATURE_HIGH_THRESHOLDS,
+        **(dmmr_thresholds or {}),
+    }
+
+    # cosmic values
+    cosmic = {el['signature']: el['nnls'] for el in mutationSignature if 'nnls' in el}
+    ID2 = cosmic.get('ID2', -1)
+    SBS44 = cosmic.get('SBS44', -1)
+    DBS7 = cosmic.get('DBS7', -1)
+
+    # logic, from KBDEV-1595
+    if tmb_value >= tmb_high:
+        if ID2 >= dmmr_thresholds.get('ID2', 0):
+            if SBS44 >= dmmr_thresholds.get('SBS44', 0) or DBS7 >= dmmr_thresholds.get('DBS7', 0):
+                return [
+                    {
+                        'displayName': f'{DMMR_SIGNATURE_NAME} {DMMR_SIGNATURE_VARIANT_TYPE}',
+                        'signatureName': DMMR_SIGNATURE_NAME,
+                        'variantTypeName': DMMR_SIGNATURE_VARIANT_TYPE,
+                    }
+                ]
+
+    return []
 
 
 def preprocess_hla(rows: Iterable[Dict]) -> Iterable[Dict]:
@@ -482,12 +527,9 @@ def preprocess_hla(rows: Iterable[Dict]) -> Iterable[Dict]:
     ]
 
 
-def preprocess_tmb(
-    tmb_high: float, tmburMutationBurden: Dict = {}, genomeTmb: float | str = ''
-) -> Iterable[Dict]:
+def preprocess_tmb_value(tmburMutationBurden: Dict = {}, genomeTmb: float | str = '') -> float:
     """
-    Process tumour mutation burden (tmb) input(s) into preformatted signature input.
-    Get compared to threshold; signature CategoryVariant created only if threshold met.
+    Extract tumour mutation burden (tmb) value
     """
     tmbur_tmb_val = nan
     tmb_val = 0.0
@@ -521,9 +563,14 @@ def preprocess_tmb(
         except TypeError as err:
             logger.error(f'genomeTmb parsing failure {genomeTmb}: {err}')
 
-    # comparaing tmb_val to threshold
-    # Signature CategoryVariant created only if threshold met
-    if tmb_val >= tmb_high:
+    return tmb_val
+
+
+def preprocess_tmb(tmb_value: float, tmb_high: float) -> Iterable[Dict]:
+    """
+    Process tmb value into signature, if threshold met.
+    """
+    if tmb_value >= tmb_high:
         return [
             {
                 'displayName': f'{TMB_SIGNATURE} {TMB_SIGNATURE_VARIANT_TYPE}',
