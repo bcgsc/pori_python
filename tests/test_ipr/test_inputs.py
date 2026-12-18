@@ -241,9 +241,9 @@ class TestPreProcessSignatureVariants:
         pd.read_csv(os.path.join(DATA_DIR, 'hla_variants.tab'), sep='\t').to_dict('records')
     )
     tmb_value = preprocess_tmb_value(
-        tmburMutationBurden=pd.read_csv(
-            os.path.join(DATA_DIR, 'tmburMutationBurden.tab'), sep='\t'
-        ).iloc[0].to_dict(),
+        tmburMutationBurden=pd.read_csv(os.path.join(DATA_DIR, 'tmburMutationBurden.tab'), sep='\t')
+        .iloc[0]
+        .to_dict(),
         genomeTmb=TMB_SIGNATURE_HIGH_THRESHOLD + 1,
     )
     tmb = preprocess_tmb(
