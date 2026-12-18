@@ -483,7 +483,7 @@ def preprocess_dmmr(
         dmmr_thresholds = DMMR_SIGNATURE_HIGH_THRESHOLDS
 
     # cosmic values
-    cosmic = {el['signature']: el['nnls'] for el in mutationSignature}
+    cosmic = {el['signature']: el['nnls'] for el in mutationSignature if 'nnls' in el}
     ID2 = cosmic.get('ID2', -1)
     SBS44 = cosmic.get('SBS44', -1)
     DBS7 = cosmic.get('DBS7', -1)
