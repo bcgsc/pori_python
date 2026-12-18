@@ -457,6 +457,7 @@ def ipr_report(
         [
             *preprocess_cosmic(content.get('cosmicSignatures', [])),
             *preprocess_dmmr(
+                content.get('cosmicSignatures', []),
                 content.get('mutationSignature', []),
                 tmb_value,
                 tmb_high,

@@ -464,6 +464,7 @@ def preprocess_cosmic(rows: Iterable[Dict]) -> Iterable[Dict]:
 
 
 def preprocess_dmmr(
+    cosmicSignatures: Iterable[str],
     mutationSignature: Iterable[Dict],
     tmb_value: float,
     tmb_high: float,
@@ -473,6 +474,10 @@ def preprocess_dmmr(
     Process cosmic and tmb inputs into preformatted mismatch repair deficiency signature input
     Note: dMMR can also be provided among the cosmic signatures
     """
+    # Not evaluating for dMMR if already provided upstream
+    if 'DMMR' in cosmicSignatures:
+        return []
+
     # cosmic thresholds, with defaults
     if dmmr_thresholds is None:
         dmmr_thresholds = DMMR_SIGNATURE_HIGH_THRESHOLDS
