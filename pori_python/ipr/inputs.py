@@ -451,18 +451,15 @@ def preprocess_signature_variants(rows: Iterable[Dict]) -> List[IprSignatureVari
 def preprocess_cosmic(rows: Iterable[Dict]) -> Iterable[Dict]:
     """
     Process Cosmic inputs into preformatted signature inputs
-    Note: Cosmic signatures are already evaluated against thresholds.
-          Filtering out already-evaluated dMMR, if any
+    Note: Cosmic (and potentially dMMR) already evaluated against thresholds in gsc_report
     """
-    filtered = [row for row in rows if row.signature != DMMR_SIGNATURE_NAME]
-
     return [
         {
             'displayName': f'{signature} {COSMIC_SIGNATURE_VARIANT_TYPE}',
             'signatureName': signature,
             'variantTypeName': COSMIC_SIGNATURE_VARIANT_TYPE,
         }
-        for signature in filtered
+        for signature in rows
     ]
 
 
@@ -474,6 +471,7 @@ def preprocess_dmmr(
 ) -> Iterable[Dict]:
     """
     Process cosmic and tmb inputs into preformatted mismatch repair deficiency signature input
+    Note: dMMR can also be provided among the cosmic signatures
     """
     # cosmic thresholds, with defaults
     if dmmr_thresholds is None:
