@@ -480,9 +480,9 @@ def preprocess_dmmr(
 
     # cosmic thresholds, with default overrides
     dmmr_thresholds = {
-         **DMMR_SIGNATURE_HIGH_THRESHOLDS,
-         **(dmmr_thresholds or {}),
-     }
+        **DMMR_SIGNATURE_HIGH_THRESHOLDS,
+        **(dmmr_thresholds or {}),
+    }
 
     # cosmic values
     cosmic = {el['signature']: el['nnls'] for el in mutationSignature if 'nnls' in el}
