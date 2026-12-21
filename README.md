@@ -96,10 +96,10 @@ ipr --password $IPR_PASS -c 'path/to/content.json' --upload_json --ipr_url $IPR_
 ```
 
 ### IPR Integrated Test for Schema Drift Detecting
-An IPR_INTEGRATION_TEST_URL value must be provided as an environment variable. The url has to point to the IPR API staging deployment so the schema aligns with the production version of IPR API.
+An IPR_INTEGRATION_TEST_URL value must be provided as an environment variable. The url has to point to the IPR API production deployment if accessing from external network (e.g.: Github Actions) or staging deployment if running test within internal network so the schema aligns with the production version of IPR API.
 
 ```bash
-export IPR_INTEGRATION_TEST_URL='https://iprstaging-api.bcgsc.ca/api'
+export IPR_INTEGRATION_TEST_URL='<IPR_PROD_OR_STAGING_URL>/api'
 pytest tests/test_ipr/test_ipr_integration.py
 ```
 
