@@ -100,7 +100,7 @@ An IPR_INTEGRATION_TEST_URL value must be provided either as an environment vari
 
 ```bash
 export IPR_INTEGRATION_TEST_URL='https://iprstaging-api.bcgsc.ca/api'
-npm run test tests/test_ipr/test_ipr_integration.py
+pytest tests/test_ipr/test_ipr_integration.py
 ```
 
 ## Documentation
