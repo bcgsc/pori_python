@@ -95,6 +95,14 @@ If you only want to upload the json directly to ipr and skip all the preprocessi
 ipr --password $IPR_PASS -c 'path/to/content.json' --upload_json --ipr_url $IPR_URL
 ```
 
+### IPR Integrated Test for Schema Drift Detecting
+An IPR_INTEGRATION_TEST_URL value must be provided either as an environment variable or an arg. The url has to point to the IPR API staging deployment so the schema aligns with the production version of IPR API.
+
+```bash
+export IPR_INTEGRATION_TEST_URL='https://iprstaging-api.bcgsc.ca/api'
+npm run test tests/test_ipr/test_ipr_integration.py
+```
+
 ## Documentation
 
 The user documentation for this tool is hosted with the [main documentation site](https://bcgsc.github.io/pori/).
